@@ -8,6 +8,6 @@ This wiki contains detailed documentation on installation, configuration and usa
 - [Installation](Installation.md)
 - [Configuration](Configuration.md)
 - [Usage](Usage.md)
-- [Advanced Topics](Advanced_Topics.md)
+- [Recipes](Recipes.md)
 - [FAQ](FAQ.md)
 - [Contributing & Roadmap](Contributing_Roadmap.md)
