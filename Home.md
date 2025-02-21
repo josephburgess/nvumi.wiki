@@ -5,9 +5,7 @@ nvumi is a Neovim plugin that integrates the [numi](https://github.com/nikolaeu/
 This wiki contains detailed documentation on installation, configuration and usage.
 
 ## Contents
-- [Installation](Installation.md)
-- [Configuration](Configuration.md)
-- [Usage](Usage.md)
-- [Recipes](Recipes.md)
-- [FAQ](FAQ.md)
-- [Contributing & Roadmap](Contributing_Roadmap.md)
+- [Installation](https://github.com/josephburgess/nvumi/wiki/Installation)
+- [Configuration](https://github.com/josephburgess/nvumi/wiki/Configuration)
+- [Usage](https://github.com/josephburgess/nvumi/wiki/Usage)
+- [Recipes](https://github.com/josephburgess/nvumi/wiki/Recipes)
