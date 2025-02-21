@@ -1,5 +1,9 @@
 # Nvumi Recipes
 
+Below are a few examples of custom conversions/mathematical functions to get you started with your config. These hopefully illustrate the kinds of things you could expand nvumi with and hopefully serve as inspiration.
+
+Some of these have been inspired by the original numi community plugins section on their GitHub so its worth linking/crediting that [here](https://github.com/nikolaeu/numi/tree/master/plugins)!
+
 ## Custom Conversions
 
 Custom conversions allow you to define unit conversions beyond those provided by `numi-cli`. You can specify conversion factors and alias phrases for natural language inputs.
