@@ -93,7 +93,7 @@ custom_conversions = {
 Custom functions extend the capabilities of nvumi, allowing for user-defined calculations and operations.
 
 - Accept **numbers, strings, or no arguments**
-- Return results using **{`result = ...`}** 
+- Return results using **`{ result = ... }`** 
 - Surface **error messages** with **`{ error = ... }`**
 
 ---
