@@ -173,7 +173,7 @@ custom_functions = {
       if #args < 1 or type(args[1]) ~= "number" then
         return { error = "vat requires a numeric argument" }
       end
-      local vat = args[2] and args[2] or 20 -- Default VAT is 20%
+      local vat = args[2] and args[2] or 20 -- 20pc default
       return { result = (args[1] / (vat + 100)) * 100 }
     end,
   },
