@@ -92,127 +92,238 @@ custom_conversions = {
 
 Custom functions extend the mathematical capabilities of nvumi, allowing user-defined calculations.
 
-### **Factorial**
+# **Custom Functions**
+
+Custom functions extend the capabilities of nvumi, allowing for user-defined calculations and operations. Functions can now:
+- Accept **numbers, strings, or no arguments**.
+- Return results using **`result = ...`** instead of `double`.
+- Provide **error messages** via `error = ...`.
+
+---
+
+## **Factorial**
+Calculates the factorial of a number (e.g., `5! = 5 × 4 × 3 × 2 × 1 = 120`).
+
 ```lua
 custom_functions = {
   {
     def = { phrases = "factorial, fact" },
     fn = function(args)
-      local function factorial(n)
-        if n > 100 then return math.huge end -- avoid crashing nvim!!
-        if n <= 1 then return 1 end
-        return n * factorial(n - 1)
+      if #args < 1 or type(args[1]) ~= "number" then
+        return { error = "factorial requires a single numeric argument" }
       end
-      return { double = factorial(math.floor(args[1].double)) }
+      local n = math.floor(args[1])
+      if n < 0 then return { error = "factorial undefined for negative numbers" } end
+      if n > 100 then return math.huge end
+      
+      local function factorial(num)
+        if num <= 1 then return 1 end
+        return num * factorial(num - 1)
+      end
+
+      return { result = factorial(n) }
     end,
   },
 }
 ```
 
-### **Logarithm (Base 2 & Custom Base)**
+Usage:
+```
+factorial(5) → 120
+factorial(-2) → Error: factorial is undefined for negative numbers
+factorial(200) → inf
+```
+
+
+## **Logarithm (Base 2 & Custom Base)**
+Computes the logarithm of a number with a default base of **2**, or a custom base.
+
 ```lua
 custom_functions = {
   {
-    def = { id = "log", phrases = "log" },
-    fn = function(values)
-      local function getBaseLog(x, y)
-        local res = math.log(y) / math.log(x)
-        return res ~= math.huge and res or 1
+    def = { phrases = "log" },
+    fn = function(args)
+      if #args < 1 or type(args[1]) ~= "number" then
+        return { error = "log requires at least one numeric argument" }
       end
-      if #values == 1 then
-        return { double = getBaseLog(2, values[1].double) }
-      elseif #values == 2 then
-        return { double = getBaseLog(values[1].double, values[2].double) }
+      local base = args[2] and args[2] or 2
+      if base <= 0 or args[1] <= 0 then
+        return { error = "logarithm is undefined for non-positive numbers" }
       end
-      return { double = values[1].double }
+      
+      return { result = math.log(args[1]) / math.log(base) }
     end,
   },
 }
 ```
 
-### **Tax calculator**
+Usage:
+```
+log(8) → 3  (log₂(8) = 3)
+log(100, 10) → 2  (log₁₀(100) = 2)
+log(-10) → Error: logarithm is undefined for non-positive numbers
+```
+
+
+## **Tax Calculator**
+Computes VAT (default 20%) on a given amount.
+
 ```lua
 custom_functions = {
   {
-    def = { id = "vat", phrases = "vat, tax, nett" },
-    fn = function(values)
-      local vat = values[2] and values[2].double or 20 -- default 20% VAT
-      return { double = (values[1].double / (vat + 100)) * 100 }
+    def = { phrases = "vat, tax, nett" },
+    fn = function(args)
+      if #args < 1 or type(args[1]) ~= "number" then
+        return { error = "vat requires a numeric argument" }
+      end
+      local vat = args[2] and args[2] or 20 -- Default VAT is 20%
+      return { result = (args[1] / (vat + 100)) * 100 }
     end,
   },
 }
 ```
 
-### **Min & Max Functions**
+Usage:
+```
+vat(100) → 83.33
+vat(200, 10) → 181.81
+```
+
+
+## **Min & Max Functions**
+Returns the **smallest** (`nmin`) or **largest** (`nmax`) value from a list.
+
 ```lua
 custom_functions = {
   {
-    def = { id = "nmin", phrases = "nmin" },
-    fn = function(values)
-      local min_val = math.min(table.unpack(vim.tbl_map(function(v) return v.double end, values)))
-      return { double = min_val }
+    def = { phrases = "nmin" },
+    fn = function(args)
+      if #args < 1 then return { error = "nmin requires at least one argument" } end
+      return { result = math.min(table.unpack(args)) }
     end,
   },
   {
-    def = { id = "nmax", phrases = "nmax" },
-    fn = function(values)
-      local max_val = math.max(table.unpack(vim.tbl_map(function(v) return v.double end, values)))
-      return { double = max_val }
+    def = { phrases = "nmax" },
+    fn = function(args)
+      if #args < 1 then return { error = "nmax requires at least one argument" } end
+      return { result = math.max(table.unpack(args)) }
     end,
   },
 }
 ```
 
-### **Standard Deviation**
+Usage:
+```
+nmin(10, 5, 2, 8) → 2
+nmax(3, 6, 9) → 9
+```
+
+
+## **Standard Deviation**
+Computes the **standard deviation** of a set of numbers.
+
 ```lua
 custom_functions = {
   {
-    def = { id = "stddev", phrases = "stddev, sd" },
-    fn = function(values)
-      local function sum(arr)
-        local total = 0
-        for _, v in ipairs(arr) do
-          total = total + v.double
-        end
-        return total
+    def = { phrases = "stddev, sd" },
+    fn = function(args)
+      if #args < 2 then return { error = "stddev requires at least two numbers" } end
+
+      local function mean(vals)
+        local sum = 0
+        for _, v in ipairs(vals) do sum = sum + v end
+        return sum / #vals
       end
 
-      local function average(arr)
-        return sum(arr) / #arr
+      local avg = mean(args)
+      local variance = 0
+      for _, v in ipairs(args) do
+        variance = variance + (v - avg) ^ 2
       end
+      variance = variance / #args
 
-      local function squared_dist(a, b)
-        return (a - b) ^ 2
-      end
-
-      local function variance(arr)
-        local mean = average(arr)
-        local total_var = 0
-        for _, v in ipairs(arr) do
-          total_var = total_var + squared_dist(v.double, mean)
-        end
-        return total_var / #arr
-      end
-
-      return { double = math.sqrt(variance(values)) }
+      return { result = math.sqrt(variance) }
     end,
   },
 }
 ```
 
-### **Percentage Change**
+Usage:
+```
+stddev(10, 15, 20) → 4.08
+stddev(1) → Error: stddev requires at least two numbers
+```
+
+
+## **Percentage Change**
+Calculates **percentage change** between two numbers.
+
 ```lua
 custom_functions = {
   {
-    def = { id = "pc", phrases = "pc" },
-    fn = function(values)
-      if #values ~= 2 then return nil end
-      local initial, final = values[1].double, values[2].double
-      if initial == 0 then return nil end
-      return { double = ((final - initial) / initial) * 100 }
+    def = { phrases = "pc" },
+    fn = function(args)
+      if #args ~= 2 or type(args[1]) ~= "number" or type(args[2]) ~= "number" then
+        return { error = "pc requires two numeric arguments" }
+      end
+      if args[1] == 0 then
+        return { error = "percentage change undefined when initial value is 0" }
+      end
+      return { result = ((args[2] - args[1]) / args[1]) * 100 }
     end,
   },
 }
+```
+
+Usage:
+```
+pc(100, 120) → 20
+pc(50, 25) → -50
+pc(0, 100) → Error: percentage change undefined when initial value is 0
+```
+# **Other/Non-Mathematical Examples**
+
+## **Greeting**
+
+```lua
+custom_functions = {
+  {
+    def = { phrases = "hello, hi" },
+    fn = function(args)
+      local name = args[1] or "stranger"
+      return { result = "Hello, " .. name .. "!" }
+    end,
+  },
+}
+```
+
+Usage:
+```
+hello("Sam") → "Hello, Joe!"
+hello() → "Hello, stranger!"
+```
+
+---
+
+## **Dice Roll**
+Rolls an `n`-sided die (default: 6).
+
+```lua
+custom_functions = {
+  {
+    def = { phrases = "roll, dice" },
+    fn = function(args)
+      local sides = args[1] or 6
+      return { result = math.random(1, sides) }
+    end,
+  },
+}
+```
+
+Usage:
+```
+roll() → 4  (random)
+roll(20) → 15  (random)
 ```
 
 This page will be updated as more useful functions and conversions are added!
