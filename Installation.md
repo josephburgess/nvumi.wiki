@@ -25,10 +25,9 @@ Add nvumi to your Lazy.nvim configuration:
 ```lua
 {
   "josephburgess/nvumi",
-  dependencies = { "folke/snacks.nvim" },
   opts = {
     virtual_text = "newline", -- or "inline"
-    prefix = " 🚀 ",
+    prefix = " = ",
     date_format = "iso", -- or "uk", "us", "long"
     keys = {
       run = "<CR>",      -- refresh calculations
